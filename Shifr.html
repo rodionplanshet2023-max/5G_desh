@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Шифратор / Дешифратор | NUM | NUMSIM | UTF</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Courier New', monospace;
+        }
+        body {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+        }
+        .container {
+            max-width: 1300px;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(12px);
+            border-radius: 40px;
+            padding: 25px;
+            border: 1px solid rgba(255,255,255,0.25);
+            box-shadow: 0 10px 35px rgba(0,0,0,0.5);
+        }
+        h1 {
+            text-align: center;
+            color: #f2e8cf;
+            margin-top: 0;
+            font-size: 1.8rem;
+        }
+        .mode-bar {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        .mode-btn {
+            background: #1f4e4e;
+            border: none;
+            padding: 12px 28px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 60px;
+            color: #e6f7f7;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .mode-btn.active {
+            background: #e09d32;
+            color: #1e2a2e;
+            box-shadow: 0 0 12px #ffb347;
+        }
+        .mode-info {
+            text-align: center;
+            background: #00000055;
+            padding: 10px;
+            border-radius: 60px;
+            margin-bottom: 25px;
+            color: #ffecb3;
+            font-size: 0.9rem;
+        }
+        .double-panel {
+            display: flex;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+        .panel {
+            flex: 1;
+            background: #fef7e0;
+            border-radius: 32px;
+            padding: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+        .panel h3 {
+            margin-top: 0;
+            color: #2c5a5a;
+            border-left: 7px solid #e09d32;
+            padding-left: 15px;
+        }
+        textarea {
+            width: 100%;
+            padding: 14px;
+            font-size: 1rem;
+            font-family: monospace;
+            background: #fffef7;
+            border: 1px solid #b0aa8a;
+            border-radius: 20px;
+            margin: 12px 0;
+            resize: vertical;
+        }
+        button {
+            background: #2c7a6e;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            font-size: 0.95rem;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-right: 10px;
+            margin-bottom: 8px;
+            font-weight: bold;
+            transition: 0.15s;
+        }
+        button:hover {
+            background: #1e5f55;
+            transform: scale(0.97);
+        }
+        .result-box {
+            background: #e2e6e9;
+            padding: 14px;
+            border-radius: 20px;
+            margin-top: 12px;
+            word-break: break-all;
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 1rem;
+            border: 1px solid #bcbc9a;
+        }
+        .copy-btn {
+            background: #5f8b7a;
+        }
+        footer {
+            text-align: center;
+            margin-top: 25px;
+            color: #d4cfb0;
+            font-size: 0.75rem;
+        }
+        .key-row {
+            display: inline-block;
+            background: #1e2e2e;
+            padding: 5px 15px;
+            border-radius: 30px;
+            color: #ffdd99;
+            margin-bottom: 10px;
+        }
+        .key-input {
+            background: #fff3cf;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 30px;
+            width: 70px;
+            text-align: center;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🔐 ЛИЧНЫЙ ШИФР ДЛЯ КЛАССА</h1>
+    <div class="mode-bar">
+        <button class="mode-btn" data-mode="num">🔢 NUM<br><span style="font-size:0.65rem;">шифр → только цифры</span></button>
+        <button class="mode-btn" data-mode="numsim">🔣 NUMSIM<br><span style="font-size:0.65rem;">шифр → цифры + спецсимволы</span></button>
+        <button class="mode-btn" data-mode="utf">🌍 UTF<br><span style="font-size:0.65rem;">шифр → любые символы</span></button>
+    </div>
+    <div class="mode-info" id="modeInfo">⚙️ Режим: <strong>NUMSIM</strong> — шифр из цифр и спецсимволов</div>
+    
+    <div class="double-panel">
+        <!-- Шифратор -->
+        <div class="panel">
+            <h3>📝 ШИФРАТОР</h3>
+            <textarea id="plainText" rows="4" placeholder="Введите ЛЮБОЙ текст&#10;Например: Привет я тут 556478"></textarea>
+            <div>
+                <button id="encryptBtn">🔒 ЗАШИФРОВАТЬ</button>
+                <button id="clearPlain">🗑 Очистить</button>
+            </div>
+            <div><strong>🔻 Результат шифрования:</strong></div>
+            <div id="encryptResult" class="result-box">—</div>
+            <button id="copyEncrypt" class="copy-btn">📋 Копировать шифр</button>
+        </div>
+        
+        <!-- Дешифратор -->
+        <div class="panel">
+            <h3>🔓 ДЕШИФРАТОР</h3>
+            <textarea id="cipherText" rows="4" placeholder="Вставьте зашифрованную строку"></textarea>
+            <div>
+                <button id="decryptBtn">🔎 РАСШИФРОВАТЬ</button>
+                <button id="clearCipher">🗑 Очистить</button>
+            </div>
+            <div><strong>🔻 Исходный текст:</strong></div>
+            <div id="decryptResult" class="result-box">—</div>
+            <button id="copyDecrypt" class="copy-btn">📋 Копировать текст</button>
+        </div>
+    </div>
+    
+    <footer>
+        🔑 Ключ: <input type="number" id="keyInput" class="key-input" value="7" min="1" max="999">
+        <button id="applyKey" style="background:#4a6f6f; padding:4px 16px;">Применить</button>
+        &nbsp;&nbsp;|&nbsp;&nbsp;
+        <span id="keyDisplay">Текущий ключ: 7</span>
+        <br>✅ Важно: шифровать и расшифровывать нужно с ОДИНАКОВЫМ ключом и режимом!
+    </footer>
+</div>
+
+<script>
+    // ===================== НАСТРОЙКИ =====================
+    let currentMode = "numsim";   // num, numsim, utf
+    let currentKey = 7;
+    
+    // Алфавиты для ВЫВОДА (только эти символы будут в шифре для NUM и NUMSIM)
+    const CHARS_NUM = "0123456789";
+    const CHARS_NUMSIM = "0123456789!@#$%^&*()_+-=[]{}|;:,.<>?/~`";
+    
+    function getOutputAlphabet() {
+        if (currentMode === "num") return CHARS_NUM;
+        if (currentMode === "numsim") return CHARS_NUMSIM;
+        return null;
+    }
+    
+    // Число → строка в системе с основанием = длина алфавита
+    function encodeNumber(num, alphabet) {
+        if (num === 0) return alphabet[0];
+        const base = alphabet.length;
+        let result = "";
+        let n = num;
+        while (n > 0) {
+            result = alphabet[n % base] + result;
+            n = Math.floor(n / base);
+        }
+        return result;
+    }
+    
+    // Строка → число
+    function decodeNumber(str, alphabet) {
+        const base = alphabet.length;
+        let num = 0;
+        for (let i = 0; i < str.length; i++) {
+            const idx = alphabet.indexOf(str[i]);
+            if (idx === -1) throw new Error(`Недопустимый символ: "${str[i]}"`);
+            num = num * base + idx;
+        }
+        return num;
+    }
+    
+    // ---------- ШИФРОВАНИЕ ----------
+    function encrypt(text, key, mode) {
+        if (mode === "utf") {
+            let result = "";
+            for (let i = 0; i < text.length; i++) {
+                result += String.fromCharCode(text.charCodeAt(i) + key);
+            }
+            return result;
+        } else {
+            const alphabet = getOutputAlphabet();
+            const parts = [];
+            for (let i = 0; i < text.length; i++) {
+                const shiftedCode = text.charCodeAt(i) + key;
+                const encoded = encodeNumber(shiftedCode, alphabet);
+                parts.push(encoded);
+                if (i !== text.length - 1) parts.push("|");
+            }
+            return parts.join('');
+        }
+    }
+    
+    // ---------- РАСШИФРОВАНИЕ ----------
+    function decrypt(encoded, key, mode) {
+        if (mode === "utf") {
+            let result = "";
+            for (let i = 0; i < encoded.length; i++) {
+                result += String.fromCharCode(encoded.charCodeAt(i) - key);
+            }
+            return result;
+        } else {
+            const alphabet = getOutputAlphabet();
+            const parts = encoded.split('|');
+            let result = "";
+            for (let part of parts) {
+                if (part === "") continue;
+                try {
+                    const shiftedCode = decodeNumber(part, alphabet);
+                    const originalCode = shiftedCode - key;
+                    if (originalCode >= 0 && originalCode <= 0x10FFFF) {
+                        result += String.fromCharCode(originalCode);
+                    } else {
+                        result += "?";
+                    }
+                } catch(e) {
+                    return `[Ошибка: ${e.message}]`;
+                }
+            }
+            return result;
+        }
+    }
+    
+    // ---------- UI ОБНОВЛЕНИЕ ----------
+    function updateModeUI() {
+        const modeNames = {
+            num: "🔢 NUM — шифр состоит ТОЛЬКО из цифр (0-9)",
+            numsim: "🔣 NUMSIM — шифр состоит из цифр и спецсимволов (!@#$%^&* и др.)",
+            utf: "🌍 UTF — шифр из любых символов (прямой сдвиг Unicode)"
+        };
+        document.getElementById("modeInfo").innerHTML = `⚙️ Режим: <strong>${modeNames[currentMode]}</strong>  |  Ключ: ${currentKey}`;
+        
+        document.querySelectorAll(".mode-btn").forEach(btn => {
+            if (btn.getAttribute("data-mode") === currentMode) {
+                btn.classList.add("active");
+            } else {
+                btn.classList.remove("active");
+            }
+        });
+    }
+    
+    function doEncrypt() {
+        const text = document.getElementById("plainText").value;
+        if (text === "") {
+            document.getElementById("encryptResult").innerHTML = "[Введите текст]";
+            return;
+        }
+        const result = encrypt(text, currentKey, currentMode);
+        document.getElementById("encryptResult").innerHTML = result;
+    }
+    
+    function doDecrypt() {
+        const code = document.getElementById("cipherText").value;
+        if (code === "") {
+            document.getElementById("decryptResult").innerHTML = "[Введите шифр]";
+            return;
+        }
+        const result = decrypt(code, currentKey, currentMode);
+        document.getElementById("decryptResult").innerHTML = result;
+    }
+    
+    function copyToClipboard(elementId, successMsg) {
+        const elem = document.getElementById(elementId);
+        let txt = elem.innerText;
+        if (txt === "—" || txt.includes("[Введите") || txt.includes("[Ошибка")) {
+            alert("Нет данных для копирования");
+            return;
+        }
+        navigator.clipboard.writeText(txt).then(() => alert(successMsg)).catch(() => alert("Ошибка"));
+    }
+    
+    function clearPlain() {
+        document.getElementById("plainText").value = "";
+        document.getElementById("encryptResult").innerHTML = "—";
+    }
+    
+    function clearCipher() {
+        document.getElementById("cipherText").value = "";
+        document.getElementById("decryptResult").innerHTML = "—";
+    }
+    
+    function setKey() {
+        const newKey = parseInt(document.getElementById("keyInput").value, 10);
+        if (!isNaN(newKey) && newKey >= 1 && newKey <= 999) {
+            currentKey = newKey;
+            document.getElementById("keyDisplay").innerHTML = `Текущий ключ: ${currentKey}`;
+            updateModeUI();
+            document.getElementById("encryptResult").innerHTML = "—";
+            document.getElementById("decryptResult").innerHTML = "—";
+        } else {
+            alert("Ключ от 1 до 999");
+        }
+    }
+    
+    function setMode(mode) {
+        currentMode = mode;
+        updateModeUI();
+        document.getElementById("encryptResult").innerHTML = "—";
+        document.getElementById("decryptResult").innerHTML = "—";
+    }
+    
+    // ---------- ИНИЦИАЛИЗАЦИЯ ----------
+    function init() {
+        document.querySelectorAll(".mode-btn").forEach(btn => {
+            btn.addEventListener("click", () => setMode(btn.getAttribute("data-mode")));
+        });
+        
+        document.getElementById("encryptBtn").addEventListener("click", doEncrypt);
+        document.getElementById("decryptBtn").addEventListener("click", doDecrypt);
+        document.getElementById("clearPlain").addEventListener("click", clearPlain);
+        document.getElementById("clearCipher").addEventListener("click", clearCipher);
+        document.getElementById("copyEncrypt").addEventListener("click", () => copyToClipboard("encryptResult", "✅ Шифр скопирован"));
+        document.getElementById("copyDecrypt").addEventListener("click", () => copyToClipboard("decryptResult", "✅ Текст скопирован"));
+        document.getElementById("applyKey").addEventListener("click", setKey);
+        
+        // Установка режима по умолчанию
+        setMode("numsim");
+        
+        // Демо-пример
+        document.getElementById("plainText").value = "Привет я тут 556478";
+        doEncrypt();
+        
+        // Автоматически подставляем шифр в поле дешифратора
+        setTimeout(() => {
+            let enc = document.getElementById("encryptResult").innerText;
+            if (enc && enc !== "—") {
+                document.getElementById("cipherText").value = enc;
+            }
+        }, 100);
+    }
+    
+    init();
+</script>
+</body>
+</html>
